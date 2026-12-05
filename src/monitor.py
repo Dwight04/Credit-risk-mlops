@@ -64,14 +64,14 @@ def trigger_retraining(reason):
     print(f"\n!!! RETRAINING TRIGGERED !!!")
     print(f"Reason: {reason}")
 
-       repo = os.environ["GITHUB_REPOSITORY"]
+    repo = os.environ["GITHUB_REPOSITORY"]
     requests.post(
         f"https://api.github.com/repos/{repo}/dispatches",
         headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"},
         json={"event_type": "drift-detected"},
-    )
-
+    ).raise_for_status()
     return trigger_event
+
 
 def save_monitoring_report(report):
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
