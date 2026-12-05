@@ -38,9 +38,7 @@ class CreditRiskInput(BaseModel):
     NumberRealEstateLoansOrLines: int = Field(..., ge=0)
     NumberOfTime60_89DaysPastDueNotWorse: int = Field(..., ge=0, alias="NumberOfTime60-89DaysPastDueNotWorse")
     NumberOfDependents: int = Field(..., ge=0)
-
-    
-model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True)
 
 class CreditRiskOutput(BaseModel):
     probability_of_default: float
