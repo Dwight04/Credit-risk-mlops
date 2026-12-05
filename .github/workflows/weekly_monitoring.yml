@@ -1,0 +1,53 @@
+name: Weekly Model Monitoring
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 1"
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download data
+        env:
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python src/download_data.py
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Get model and baseline from the deployed image
+        run: |
+          docker pull dwight04/credit-risk-api:v1.0
+          id=$(docker create dwight04/credit-risk-api:v1.0)
+          mkdir -p models
+          docker cp "$id:/app/models/." models/
+          docker rm "$id"
+
+      - name: Run monitoring
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: python src/monitor.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: monitoring-reports
+          path: reports/monitoring/
+          retention-days: 30
