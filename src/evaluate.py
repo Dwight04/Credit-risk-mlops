@@ -1,4 +1,5 @@
 import os
+import json
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -60,9 +61,9 @@ def plot_roc_curve(y_true, y_pred, auc):
     plt.close()
 
 
-def promote_if_passes(auc):
-    if auc < 0.85:
-        raise SystemExit("AUC too low, not promoted")
+def promote_if_passes(test_auc, val_auc):
+    if test_auc < 0.85 or val_auc < 0.85:
+        raise SystemExit(f"Not promoted: test AUC {test_auc}, validation AUC {val_auc}")
 
     client = mlflow.MlflowClient()
     name = "credit-risk-xgboost"
@@ -105,14 +106,8 @@ def evaluate(X_test, y_test, log_to_mlflow=True):
     return {"auc": auc, "ks": ks, "gini": gini, "psi": psi, "rank_table": rank_table}
 
 if __name__ == "__main__":
-    from train import load_data, preprocess
-    from sklearn.model_selection import train_test_split
-    df = load_data()
-    df = preprocess(df)
-    TARGET = "SeriousDlqin2yrs"
-    FEATURES = [c for c in df.columns if c != TARGET]
-    X = df[FEATURES]
-    y = df[TARGET]
-    _, X_test, _, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    X_test = pd.read_csv(MODEL_DIR / "test_data.csv")
+    y_test = X_test.pop("SeriousDlqin2yrs")
     results = evaluate(X_test, y_test)
-    promote_if_passes(results["auc"])
+    val_auc = json.loads((MODEL_DIR / "baseline_metrics.json").read_text())["val_auc"]
+    promote_if_passes(results["auc"], val_auc)
