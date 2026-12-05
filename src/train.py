@@ -11,7 +11,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import LabelEncoder
 import joblib
 import yaml
-Import requests
+import requests
 
 # Paths
 RAW_DATA_DIR = Path("data/raw")
