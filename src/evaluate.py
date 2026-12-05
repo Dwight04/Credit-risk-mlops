@@ -115,7 +115,6 @@ if __name__ == "__main__":
     X = df[FEATURES]
     y = df[TARGET]
     _, X_test, _, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    
-evaluate(X_test, y_test)
-promote_if_passes(results["auc"])
+    results = evaluate(X_test, y_test)
+    promote_if_passes(results["auc"])
 
