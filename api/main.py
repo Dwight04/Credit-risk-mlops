@@ -3,14 +3,13 @@ import numpy as np
 from pathlib import Path
 import joblib
 import json
+import uvicorn
 from datetime import datetime
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
-import uvicorn
+from contextlib import asynccontextmanager
 
 MODEL_DIR = Path(__file__).parent.parent / "models"
-
-from contextlib import asynccontextmanager
 
 model = None
 
