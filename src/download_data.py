@@ -10,24 +10,15 @@ def download_data():
     kaggle_token = os.environ.get("KAGGLE_KEY")
     if not kaggle_token:
         raise ValueError("KAGGLE_KEY environment variable must be set")
+    
     print("Downloading data from Kaggle...")
-    url = "https://www.kaggle.com/api/v1/competitions/data/download-all/GiveMeSomeCredit"
-    output_path = RAW_DATA_DIR / "data.zip"
-    result = subprocess.run([
-        "curl", "-L","--fail",
-        "-H", f"Authorization: Bearer {kaggle_token}",
-        "-o", str(output_path), url
-    ])
-    if result.returncode != 0:
-        raise SystemExit("Download failed, see the curl error above")
-
-    #print("CURL stdout:", result.stdout)
-   # print("CURL stderr:", result.stderr)
-    with open(output_path, "rb") as f:
-        content = f.read(500)
-    print("Downloaded content preview:", content)
-    if not zipfile.is_zipfile(output_path):
-        raise ValueError(f"Downloaded file is not a zip. Content: {content.decode('utf-8', errors='ignore')}")
+    subprocess.run(
+        ["kaggle", "competitions", "download", "-c", "GiveMeSomeCredit", "-p", str(RAW_DATA_DIR)],
+        env={**os.environ, "KAGGLE_API_TOKEN": kaggle_token},
+        check=True,
+    )
+    output_path = RAW_DATA_DIR / "GiveMeSomeCredit.zip"
+    
     print("Unzipping...")
     with zipfile.ZipFile(output_path, "r") as z:
         z.extractall(RAW_DATA_DIR)
