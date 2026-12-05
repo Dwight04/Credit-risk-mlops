@@ -77,7 +77,6 @@ def evaluate(X_test, y_test, log_to_mlflow=True):
     auc = round(roc_auc_score(y_test, y_pred), 4)
     ks = compute_ks(y_test.values, y_pred)
     gini = round(2 * auc - 1, 4)
-    #train_pred = model.predict_proba(X_test)[:, 1]
 
     train_pred = np.load(MODEL_DIR / "baseline_scores.npy")
 
@@ -117,4 +116,3 @@ if __name__ == "__main__":
     _, X_test, _, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
     results = evaluate(X_test, y_test)
     promote_if_passes(results["auc"])
-
