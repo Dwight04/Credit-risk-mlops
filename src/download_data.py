@@ -17,7 +17,10 @@ def download_data():
         "curl", "-L","--fail",
         "-H", f"Authorization: Bearer {kaggle_token}",
         "-o", str(output_path), url
-    ], check=True)
+    ])
+    if result.returncode != 0:
+        raise SystemExit("Download failed, see the curl error above")
+
     #print("CURL stdout:", result.stdout)
    # print("CURL stderr:", result.stderr)
     with open(output_path, "rb") as f:
