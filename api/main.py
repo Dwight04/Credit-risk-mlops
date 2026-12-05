@@ -23,10 +23,9 @@ async def lifespan(app):
 app = FastAPI(
     title="Credit Risk Scoring API",
     description="Real-time credit risk scoring using XGBoost",
+    lifespan=lifespan,
     version="1.0.0"
-    lifespan=lifespan
 )
-
 
 class CreditRiskInput(BaseModel):
     RevolvingUtilizationOfUnsecuredLines: float = Field(..., ge=0, le=1)
