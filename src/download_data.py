@@ -9,7 +9,7 @@ def download_data():
     RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
     kaggle_token = os.environ.get("KAGGLE_KEY")
     if not kaggle_token:
-        raise ValueError("KAGGLE_KEY environment variable must be set")
+        raise ValueError("KAGGLE_KEY environment variable must be set ")
     
     print("Downloading data from Kaggle...")
     subprocess.run(
