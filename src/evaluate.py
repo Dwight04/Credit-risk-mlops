@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 import mlflow
 import joblib
-from sklearn.metrics import roc_auc_score, roc_curve 
+from sklearn.metrics import roc_auc_score, roc_curve
 import matplotlib.pyplot as plt
 
 mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
